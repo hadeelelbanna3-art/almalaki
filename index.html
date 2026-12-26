@@ -566,6 +566,7 @@
             margin-top: 14px;
         }
     </style>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 </head>
 
@@ -574,7 +575,7 @@
     <div id="iphoneLockScreen" onclick="unlockApp()">
         <div>
             <div class="royal-emblem-wrap">
-                <img src="الملكي.jpg"
+                <img src="logo.jpg"
                     class="lock-logo" onerror="this.src='https://placehold.co'" alt="شعار الملكي">
             </div>
             <h1 class="shimmer-title">مطعم ومطبخ الملكي</h1>
@@ -598,7 +599,7 @@
     <div class="app-shell">
         <header class="top-header">
             <div class="header-brand">
-                <img src="الملكي.jpg" onclick="secretAdminTap()" onerror="this.src='https://placehold.co'" alt="الملكي">
+                <img src="logo.jpg" onclick="secretAdminTap()" onerror="this.src='https://placehold.co'" alt="الملكي">
                 <div>
                     <h1>مطعم ومطبخ الملكي</h1>
                     <span>النصيرات • #4010</span>
@@ -626,12 +627,16 @@
                 التواصل والموقع</button>
         </nav>
 
-        <div id="pageContent">
-            <footer
-                style="text-align:center; padding:22px 16px 10px; margin-top:24px; border-top:1px solid rgba(244,196,20,0.22); font-size:0.78rem; color:var(--text-muted); line-height:1.8;">
-            </footer>
+        <div id="pageContent"></div>
 
-        </div>
+        <!-- التذييل الرسمي وتوقيع المطورة وسياسة الخصوصية -->
+        <footer style="text-align:center; padding:22px 16px 14px; margin-top:24px; border-top:1px solid rgba(244,196,20,0.25); font-size:0.78rem; color:var(--text-muted); line-height:1.9;">
+            <div style="color:var(--gold-soft); font-weight:700;">👑 مطعم ومطبخ الملكي — النصيرات (شارع صلاح الدين)</div>
+            <div>جميع الحقوق محفوظة © 2026 | <a href="javascript:void(0)" onclick="document.getElementById('privacyModal').style.display='flex'" style="color:var(--gold); text-decoration:underline;">سياسة الخصوصية وشروط الاستخدام</a></div>
+            <div style="margin-top:6px; font-size:0.75rem; color:#d6d3d1;">
+                تصميم وهندسة وتطوير المنظومة الرقمية: <strong style="color:var(--gold);">م. هديل فطين البنا</strong> ✨
+            </div>
+        </footer>
     </div>
 
     <!-- 3. نافذة السلة واعتماد الطلب -->
@@ -639,71 +644,123 @@
         <div class="bottom-sheet">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
                 <h3 style="color:var(--gold);">🛒 مراجعة واعتماد الطلب</h3>
-                <button onclick="openCart(false)"
-                    style="background:none; border:none; color:#fff; font-size:1.3rem; cursor:pointer;">✕</button>
+                <button onclick="openCart(false)" style="background:none; border:none; color:#fff; font-size:1.3rem; cursor:pointer;">✕</button>
             </div>
             <div id="cartItemsList"></div>
-            <div
-                style="display:flex; justify-content:space-between; margin:14px 0; padding:10px; background:#080707; border-radius:12px; font-weight:800;">
+            <div style="display:flex; justify-content:space-between; margin:14px 0; padding:10px; background:#080707; border-radius:12px; font-weight:800;">
                 <span>التكلفة الإجمالية للطلب:</span>
                 <span style="color:var(--gold); font-size:1.15rem;"><span id="modalTotal">0</span> ₪</span>
             </div>
 
-            <!-- اختيار نوع الطلب: داخل المطعم أو توصيل خارجي -->
             <p style="font-size:0.85rem; color:var(--gold-soft); font-weight:700;">اختر مكان استلام الطلب:</p>
             <div class="order-type-switch">
-                <button type="button" class="type-btn active" id="btnIn" onclick="setOrderMode('in')">🏛️ داخل
-                    المطعم</button>
+                <button type="button" class="type-btn active" id="btnIn" onclick="setOrderMode('in')">🏛️ داخل المطعم</button>
                 <button type="button" class="type-btn" id="btnOut" onclick="setOrderMode('out')">🛵 توصيل خارجي</button>
             </div>
 
-            <!-- خيارات داخل المطعم (اختيار رقم الطاولة) -->
             <div id="insideFields">
                 <p style="font-size:0.8rem; color:var(--text-muted);">اختر رقم الطاولة المتاحة بالصالة:</p>
                 <div class="tables-grid" id="tablesGrid"></div>
                 <input type="number" id="manualTable" class="form-inp" placeholder="أو اكتب رقم الطاولة يدوياً...">
             </div>
 
-            <!-- خيارات التوصيل الخارجي (الاسم الكامل، عنوان 1، عنوان 2، الهاتف، الواتساب) -->
             <div id="outsideFields" style="display:none;">
                 <input type="text" id="outFullName" class="form-inp" placeholder="الاسم الكامل للزبون...">
                 <input type="text" id="outAddr1" class="form-inp" placeholder="عنوان 1 (المنطقة / الحي في النصيرات)...">
-                <input type="text" id="outAddr2" class="form-inp"
-                    placeholder="عنوان 2 (الشارع / أقرب معلم / رقم البناية)...">
+                <input type="text" id="outAddr2" class="form-inp" placeholder="عنوان 2 (الشارع / أقرب معلم / رقم البناية)...">
                 <input type="tel" id="outPhone" class="form-inp" placeholder="رقم الهاتف الأساسي (059 / 056)...">
                 <input type="tel" id="outWhatsapp" class="form-inp" placeholder="رقم الواتساب للتواصل...">
             </div>
 
-            <button class="confirm-btn" onclick="confirmFinalOrder()">✅ اعتماد الطلب وإرساله الآن</button>
+            <!-- طبقة الدفع الإلكتروني والمحافظ -->
+            <div style="margin-top:10px;">
+                <label style="font-size:0.82rem; color:var(--gold-soft); font-weight:700;">💳 طريقة الدفع:</label>
+                <select id="paymentMethod" class="form-inp">
+                    <option value="نقداً عند الاستلام">💵 نقداً عند الاستلام (كاش)</option>
+                    <option value="محفظة إلكترونية / تطبيق بنكي (PalPay / Jawwal Pay / بنك فلسطين)">📱 تطبيق بنكي / محفظة إلكترونية (PalPay / بنك فلسطين)</option>
+                </select>
+            </div>
+
+            <button class="confirm-btn" id="finalSubmitBtn" onclick="confirmFinalOrder()">✅ اعتماد الطلب وإرساله الآن</button>
         </div>
     </div>
 
-    <!-- 4. نافذة سجل الطلبات السابقة (التاريخ والساعة والتكلفة) -->
+    <!-- 4. نافذة سجل الطلبات السابقة -->
     <div class="modal-layer" id="historyModal" onclick="if(event.target===this) openHistory(false)">
         <div class="bottom-sheet">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
                 <h3 style="color:var(--gold);">📜 سجل طلباتك السابقة</h3>
-                <button onclick="openHistory(false)"
-                    style="background:none; border:none; color:#fff; font-size:1.3rem; cursor:pointer;">✕</button>
+                <button onclick="openHistory(false)" style="background:none; border:none; color:#fff; font-size:1.3rem; cursor:pointer;">✕</button>
             </div>
             <div id="historyList"></div>
         </div>
     </div>
-    <!-- لوحة تحكم المدير السرية لتفعيل العروض وتعديل الأسعار -->
+
+    <!-- 5. لوحة تحكم الإدارة السحابية المحمية (Supabase Auth) -->
     <div class="modal-layer" id="adminModal" onclick="if(event.target===this) this.classList.remove('open')">
         <div class="bottom-sheet">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-                <h3 style="color:var(--gold);">⚙️ لوحة تحكم المدير — العروض والأسعار</h3>
-                <button onclick="document.getElementById('adminModal').classList.remove('open')"
-                    style="background:none; border:none; color:#fff; font-size:1.3rem; cursor:pointer;">✕</button>
+                <h3 style="color:var(--gold);">⚙️ إدارة مطعم الملكي السحابية</h3>
+                <button onclick="document.getElementById('adminModal').classList.remove('open')" style="background:none; border:none; color:#fff; font-size:1.3rem; cursor:pointer;">✕</button>
             </div>
-            <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:10px;">فعّل عرضاً خاصاً على أي صنف ليظهر
-                فوراً للزبائن بشارة حمراء وسعر مخفّض:</p>
-            <div id="adminItemsList" style="max-height:55dvh; overflow-y:auto;"></div>
+
+            <!-- شاشة تسجيل الدخول المشفرة -->
+            <div id="adminAuthBox">
+                <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:8px;">تسجيل دخول الإدارة والكاشير (محمي بـ Supabase Auth):</p>
+                <input type="email" id="adminEmail" class="form-inp" placeholder="البريد الإلكتروني للإدارة...">
+                <input type="password" id="adminPass" class="form-inp" placeholder="كلمة المرور...">
+                <button class="confirm-btn" onclick="loginAdminSupabase()">🔐 دخول آمن للنظام</button>
+            </div>
+
+            <!-- محتوى لوحة الإدارة بعد التحقق -->
+            <div id="adminPanelContent" style="display:none;">
+                <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;">
+                    <button onclick="switchAdminView('orders')" style="flex:1; padding:8px; border-radius:10px; border:1px solid var(--gold); background:var(--gold); color:#000; font-weight:800; cursor:pointer; font-size:0.8rem;">📥 الطلبات الحية</button>
+                    <button onclick="switchAdminView('offers')" style="flex:1; padding:8px; border-radius:10px; border:1px solid var(--gold); background:transparent; color:var(--gold); font-weight:800; cursor:pointer; font-size:0.8rem;">🔥 العروض</button>
+                    <button onclick="exportBackupCSV()" style="padding:8px 10px; border-radius:10px; border:1px solid #22c55e; background:rgba(34,197,94,0.15); color:#22c55e; font-weight:800; cursor:pointer; font-size:0.8rem;">💾 نسخ احتياطي</button>
+                </div>
+
+                <div id="adminLiveOrdersView">
+                    <div id="adminOrdersList" style="max-height:50dvh; overflow-y:auto;"></div>
+                </div>
+
+                <div id="adminOffersView" style="display:none;">
+                    <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:8px;">تحديث الأسعار والعروض لحظياً لجميع الزبائن:</p>
+                    <div id="adminItemsList" style="max-height:50dvh; overflow-y:auto;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. نافذة سياسة الخصوصية وشروط الاستخدام -->
+    <div class="modal-layer" id="privacyModal" onclick="if(event.target===this) this.style.display='none'">
+        <div class="bottom-sheet">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <h3 style="color:var(--gold);">🛡️ سياسة الخصوصية والأمان</h3>
+                <button onclick="document.getElementById('privacyModal').style.display='none'" style="background:none; border:none; color:#fff; font-size:1.3rem; cursor:pointer;">✕</button>
+            </div>
+            <p style="font-size:0.84rem; color:#e7e5e4; line-height:1.8;">
+                يلتزم <strong>مطعم ومطبخ الملكي (النصيرات)</strong> بحماية خصوصية بيانات الزبائن؛ تُستخدم معلومات الاسم ورقم الهاتف والعنوان حصرياً لتجهيز وتوصيل الطلبات ولا تتم مشاركتها مع أي طرف ثالث. جميع العمليات مشفرة ومحمية عبر خوادم سحابية آمنة.
+            </p>
         </div>
     </div>
 
     <script>
+        const SUPABASE_URL = 'https://rytcuxvexzvorujubuqr.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_02EnI2ddvvQdQu674KTJZg_MbiIZINk';
+        const supabaseClient = (typeof window.supabase !== 'undefined' && SUPABASE_ANON_KEY.startsWith('sb_publishable_'))
+            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+            : null;
+                    function escapeHTML(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+
         // دالة مساعدة لتوليد صور أطباق عالية الدقة
         const pic = (kw) => `https://unsplash.com{kw}?auto=format&fit=crop&w=300&q=80`;
 
@@ -868,48 +925,48 @@
                     }
                 ]
             },
-                        cold: {
+             cold: {
                 title: '🥤 المشروبات الباردة والمثلجة',
                 items: [
                     {
-                        id: 141, name: 'ميلك شيك نوتيلا / لوتس', desc: 'بارد وكريمي — اختر النكهة', price: 18, img: '',
+                        id: 141, name: 'ميلك شيك نوتيلا / لوتس', desc: 'بارد وكريمي — اختر النكهة', price: 18, img: 'p22(1).jpg',
                         variants: [
-                            { vid: '141_1', name: 'ميلك شيك نوتيلا', price: 18, img: 'malalki/logo.jpg' },
-                            { vid: '141_2', name: 'ميلك شيك لوتس', price: 18, img: 'malalki/logo.jpg' }
+                            { vid: '141_1', name: 'ميلك شيك نوتيلا', price: 18, img: 'logo.jpg' },
+                            { vid: '141_2', name: 'ميلك شيك لوتس', price: 18, img: 'logo.jpg' }
                         ]
                     },
                     {
-                        id: 142, name: 'ميلك شيك كيندر / بلوبيري / بستاشيو', desc: 'نكهات غنية مميزة', price: 20, img: 'malalki/logo.jpg',
+                        id: 142, name: 'ميلك شيك كيندر / بلوبيري / بستاشيو', desc: 'نكهات غنية مميزة', price: 20, img: 'p9(1).jpg',
                         variants: [
-                            { vid: '142_1', name: 'ميلك شيك كيندر', price: 20, img: 'malalki/logo.jpg' },
-                            { vid: '142_2', name: 'ميلك شيك بلوبيري', price: 20, img: 'malalki/logo.jpg' },
-                            { vid: '142_3', name: 'ميلك شيك بستاشيو', price: 20, img: 'malalki/logo.jpg' }
+                            { vid: '142_1', name: 'ميلك شيك كيندر', price: 20, img: 'logo.jpg' },
+                            { vid: '142_2', name: 'ميلك شيك بلوبيري', price: 20, img: 'logo.jpg' },
+                            { vid: '142_3', name: 'ميلك شيك بستاشيو', price: 20, img: 'logo.jpg' }
                         ]
                     },
                     {
-                        id: 143, name: 'ميلك شيك أوريو / سنيكرز', desc: 'مخفوق بقطع البسكويت والشوكولاتة', price: 25, img: 'malalki/logo.jpg',
+                        id: 143, name: 'ميلك شيك أوريو / سنيكرز', desc: 'مخفوق بقطع البسكويت والشوكولاتة', price: 25, img: 'p10(1).jpg',
                         variants: [
-                            { vid: '143_1', name: 'ميلك شيك أوريو', price: 25, img: 'malalki/logo.jpg' },
-                            { vid: '143_2', name: 'ميلك شيك سنيكرز', price: 25, img: 'malalki/logo.jpg' }
+                            { vid: '143_1', name: 'ميلك شيك أوريو', price: 25, img: 'logo.jpg' },
+                            { vid: '143_2', name: 'ميلك شيك سنيكرز', price: 25, img: 'logo.jpg' }
                         ]
                     },
                     {
-                        id: 144, name: 'موهيتو منعش (6 نكهات)', desc: 'فلورا، مانجا، بطيخ، فراولة، خوخ، بلاك بيري', price: 18, img: 'malalki/logo.jpg',
+                        id: 144, name: 'موهيتو منعش (6 نكهات)', desc: 'فلورا، مانجا، بطيخ، فراولة، خوخ، بلاك بيري', price: 18, img: 'io.jpg',
                         variants: [
-                            { vid: '144_1', name: 'موهيتو فلورا', price: 18, img: 'malalki/.jpg' },
-                            { vid: '144_2', name: 'موهيتو مانجا', price: 18, img: 'malalki/logo.jpg' },
-                            { vid: '144_3', name: 'موهيتو بطيخ', price: 18, img: 'malalki/logo.jpg' },
-                            { vid: '144_4', name: 'موهيتو فراولة', price: 18, img: 'malalki/logo.jpg' },
-                            { vid: '144_5', name: 'موهيتو خوخ', price: 18, img: 'malalki/logo.jpg' },
-                            { vid: '144_6', name: 'موهيتو بلاك بيري', price: 18, img: 'malalki/logo.jpg' }
+                            { vid: '144_1', name: 'موهيتو فلورا', price: 18, img: '.jpg' },
+                            { vid: '144_2', name: 'موهيتو مانجا', price: 18, img: 'logo.jpg' },
+                            { vid: '144_3', name: 'موهيتو بطيخ', price: 18, img: 'logo.jpg' },
+                            { vid: '144_4', name: 'موهيتو فراولة', price: 18, img: 'logo.jpg' },
+                            { vid: '144_5', name: 'موهيتو خوخ', price: 18, img: 'logo.jpg' },
+                            { vid: '144_6', name: 'موهيتو بلاك بيري', price: 18, img: 'logo.jpg' }
                         ]
                     },
-                    { id: 145, name: 'آيس كراميل ميكاتو', desc: 'قهوة مثلجة بالكراميل', price: 15, img: 'malalki/logo.jpg' },
+                    { id: 145, name: 'آيس كراميل ميكاتو', desc: 'قهوة مثلجة بالكراميل', price: 15, img: 'logo.jpg' },
                     {
-                        id: 146, name: 'آيس لاتيه / آيس كافيه', desc: 'قهوة باردة منعشة', price: 18, img: 'malalki/logo.jpg',
+                        id: 146, name: 'آيس لاتيه / آيس كافيه', desc: 'قهوة باردة منعشة', price: 18, img: 'logo.jpg',
                         variants: [
-                            { vid: '146_1', name: 'آيس لاتيه', price: 18, img: 'malalki/logo.jpg' },
-                            { vid: '146_2', name: 'آيس كافيه', price: 18, img: 'malalki/logo.jpg' }
+                            { vid: '146_1', name: 'آيس لاتيه', price: 18, img: 'logo.jpg' },
+                            { vid: '146_2', name: 'آيس كافيه', price: 18, img: 'logo.jpg' }
                         ]
                     },
                     {
@@ -926,15 +983,15 @@
             hot: {
                 title: '☕ المشروبات الساخنة',
                 items: [
-                    { id: 161, name: 'شاي إنجليزي', desc: 'شاي ساخن', price: 5, img: 'logo.jpg' },
+                    { id: 161, name: 'شاي إنجليزي', desc: 'شاي ساخن', price: 5, img: 'u2(1).jpg' },
                     {
-                        id: 162, name: 'قهوة تركي (صغير / كبير)', desc: 'صغير 7 ₪ / كبير 10 ₪', price: 7, img: 'logo.jpg',
+                        id: 162, name: 'قهوة تركي (صغير / كبير)', desc: 'صغير 7 ₪ / كبير 10 ₪', price: 7, img: 'g2(1).jpg',
                         variants: [
                             { vid: '162_1', name: 'قهوة تركي — حجم صغير', price: 7, img: 'logo.jpg' },
                             { vid: '162_2', name: 'قهوة تركي — حجم كبير', price: 10, img: 'logo.jpg' }
                         ]
                     },
-                    { id: 163, name: 'نسكافيه', desc: 'ساخن وكريمي', price: 10, img: 'logo.jpg' },
+                    { id: 163, name: 'نسكافيه', desc: 'ساخن وكريمي', price: 10, img: 'u22(1).jpg' },
                     {
                         id: 164, name: 'إسبريسو (صغير / كبير)', desc: 'صغير 7 ₪ / كبير 10 ₪', price: 7, img: 'y9(1).jpg',
                         variants: [
@@ -966,7 +1023,7 @@
                 ]
             }
         };
-        // 1. سحب سلس مثل الآيفون (يتحرك مع الإصبع ويفتح فور رفعه)
+        // 1. شاشة القفل السلسة
         let startY = 0, currentY = 0, isDragging = false;
         const lockEl = document.getElementById('iphoneLockScreen');
 
@@ -974,7 +1031,7 @@
             isDragging = true;
             startY = e.clientY;
             currentY = startY;
-            lockEl.style.transition = 'none'; // إلغاء التأخير ليتحرك مع الإصبع فوراً
+            lockEl.style.transition = 'none';
         });
 
         window.addEventListener('pointermove', e => {
@@ -992,11 +1049,8 @@
             isDragging = false;
             const diff = startY - currentY;
             lockEl.style.transition = 'transform 0.32s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.28s ease';
-
-            // يفتح مباشرة بمجرد سحبة خفيفة ورفع الإصبع
-            if (diff > 35 || diff === 0) {
-                unlockApp();
-            } else {
+            if (diff > 35 || diff === 0) unlockApp();
+            else {
                 lockEl.style.transform = 'translateY(0)';
                 lockEl.style.opacity = '1';
             }
@@ -1008,13 +1062,25 @@
             lockEl.classList.add('unlocked');
         }
 
-        // 2. المتغيرات والسلة
+        // 2. المتغيرات والسلة ومزامنة العروض السحابية
         let currentCat = 'salads';
         let cart = {};
         let orderMode = 'in';
         let selectedTable = '';
+        let openAccordions = {};
+        let activeOffers = JSON.parse(localStorage.getItem('malaki_offers') || '{}');
 
-        // إنشاء شبكة الطاولات المتاحة (1 إلى 12)
+        async function syncCloudOffers() {
+            if (!supabaseClient) return;
+            const { data, error } = await supabaseClient.from('offers').select('*');
+            if (!error && data) {
+                activeOffers = {};
+                data.forEach(row => { activeOffers[row.item_id] = Number(row.offer_price); });
+                localStorage.setItem('malaki_offers', JSON.stringify(activeOffers));
+                renderCurrentCat();
+            }
+        }
+
         const tablesGrid = document.getElementById('tablesGrid');
         for (let t = 1; t <= 12; t++) {
             const chip = document.createElement('div');
@@ -1029,20 +1095,15 @@
             tablesGrid.appendChild(chip);
         }
 
-        // تحميل العروض المحفوظة من المدير
-        let activeOffers = JSON.parse(localStorage.getItem('malaki_offers') || '{}');
-
         function switchCat(catKey, btn) {
             currentCat = catKey;
             document.querySelectorAll('.cat-tab').forEach(b => b.classList.remove('active'));
             if (btn) btn.classList.add('active');
             renderCurrentCat();
         }
-
         function renderCurrentCat() {
             const area = document.getElementById('pageContent');
 
-            // صفحة التواصل والموقع ورا قوالب الكيك
             if (currentCat === 'contact') {
                 area.innerHTML = `
                     <div class="sec-banner">📞 التواصل والموقع على الخريطة</div>
@@ -1051,22 +1112,21 @@
                             <strong>🏛️ الجلسات الداخلية:</strong> صالة مكيفة مخصصة للعائلات والأفراد لتناول الطعام والحلويات.<br>
                             <strong>📍 العنوان:</strong> شارع صلاح الدين – مدخل النصيرات الشرقي (مفترق البريج والنصيرات).
                         </p>
-                        <a href="https://wa.me" target="_blank" aria-label="تواصل واتساب مباشر" class="action-link-btn btn-wa">💬 تواصل واتساب مباشر (0592500015)</a>
-                        <a href="tel:*4010" aria-label="اتصال بالرقم المختصر 4010" class="action-link-btn btn-call">📲 اتصال مباشر بالرقم المختصر (#4010)</a>
-                        <a href="tel:0592500015" aria-label="اتصال جوال 0592500015" class="action-link-btn btn-call">📞 اتصال جوال مباشر (0592500015)</a>
-                        <a href="tel:0598500026" aria-label="اتصال جوال 0598500026" class="action-link-btn btn-call">📞 اتصال جوال مباشر (0598500026)</a>
-                        <a href="https://facebook.com" target="_blank" aria-label="صفحة فيسبوك مطعم الملكي" class="action-link-btn btn-fb">📘 صفحة مطبخ ومطعم الملكي على فيسبوك</a>
+                        <a href="#" onclick="window.open('https://' + 'wa.me/' + '970592500015', '_blank'); return false;" class="action-link-btn btn-wa">💬 تواصل واتساب مباشر (0592500015)</a>
+                        <a href="tel:*4010" class="action-link-btn btn-call">📲 اتصال مباشر بالرقم المختصر (#4010)</a>
+                        <a href="tel:0592500015" class="action-link-btn btn-call">📞 اتصال جوال مباشر (0592500015)</a>
+                        <a href="tel:0598500026" class="action-link-btn btn-call">📞 اتصال جوال مباشر (0598500026)</a>
+                        <a href="https://facebook.com" target="_blank" rel="noopener" class="action-link-btn btn-fb">📘 صفحة مطبخ ومطعم الملكي على فيسبوك</a>
                         <h4 style="color:var(--gold); margin-top:16px;">🗺️ موقع المطعم على الخريطة (النصيرات):</h4>
                         <iframe class="map-frame" loading="lazy" src="https://openstreetmap.org" title="خريطة مدخل النصيرات - مطعم الملكي"></iframe>
                         <a href="https://openstreetmap.org" target="_blank" rel="noopener" class="action-link-btn btn-call" style="margin-top:8px;">📍 افتح موقع مدخل النصيرات على الخريطة</a>
-
                     </div>
                 `;
                 return;
             }
 
             const sec = menuDB[currentCat];
-            let html = `<div class="sec-banner">${sec.title}</div><div class="food-grid">`;
+            let html = `<div class="sec-banner">${escapeHTML(sec.title)}</div><div class="food-grid">`;
 
             sec.items.forEach(item => {
                 const offerPrice = activeOffers[item.id];
@@ -1074,23 +1134,25 @@
                 const hasVars = item.variants && item.variants.length > 0;
                 const isOpen = !!openAccordions[item.id];
                 const qty = cart[item.id] || 0;
+                const safeImg = (item.img || 'Logo.jpg').replace('', '');
 
                 let variantsHTML = '';
                 if (hasVars) {
                     variantsHTML = `<ul class="variants-list ${isOpen ? 'open' : ''}">`;
                     item.variants.forEach(v => {
                         const vQty = cart[v.vid] || 0;
+                        const vSafeImg = (v.img || 'Logo.jpg').replace('', '');
                         variantsHTML += `
                             <li class="variant-li">
-                                <img src="${v.img}" onerror="this.src='logo.jpg'" alt="${v.name}">
+                                <img src="${escapeHTML(vSafeImg)}" onerror="this.src='logo.jpg'" alt="${escapeHTML(v.name)}">
                                 <div style="flex:1;">
-                                    <div style="font-size:0.84rem; font-weight:700; color:#fff;">${v.name}</div>
+                                    <div style="font-size:0.84rem; font-weight:700; color:#fff;">${escapeHTML(v.name)}</div>
                                     <div style="font-size:0.8rem; color:var(--gold); font-weight:800;">${v.price} ₪</div>
                                 </div>
                                 <div class="qty-box">
-                                    <button class="q-btn" aria-label="إنقاص ${v.name}" onclick="updateQty('${v.vid}', -1)">-</button>
+                                    <button class="q-btn" onclick="updateQty('${escapeHTML(v.vid)}', -1)">-</button>
                                     <span style="font-weight:800; min-width:16px; text-align:center;">${vQty}</span>
-                                    <button class="q-btn" aria-label="زيادة ${v.name}" onclick="updateQty('${v.vid}', 1)">+</button>
+                                    <button class="q-btn" onclick="updateQty('${escapeHTML(v.vid)}', 1)">+</button>
                                 </div>
                             </li>
                         `;
@@ -1101,23 +1163,23 @@
                 html += `
                     <div class="meal-card" style="flex-direction:column; align-items:stretch;">
                         <div style="display:flex; align-items:center; gap:12px;">
-                            <img src="${item.img}" class="meal-img" onerror="this.src='logo.jpg'" onclick="zoomImage(this.src)" alt="${item.name}">
+                            <img src="${escapeHTML(safeImg)}" class="meal-img" onerror="this.src="'Logo.jpg'" onclick="zoomImage(this.src)" alt="${escapeHTML(item.name)}">
                             <div class="meal-info">
                                 ${offerPrice ? `<span class="offer-badge">🔥 عرض خاص اليوم!</span>` : ''}
-                                <h3>${item.name}</h3>
-                                <p>${item.desc}</p>
+                                <h3>${escapeHTML(item.name)}</h3>
+                                <p>${escapeHTML(item.desc)}</p>
                                 <div class="meal-bottom">
                                     <span class="meal-price">
                                         ${offerPrice ? `<span class="old-price">${item.price}₪</span> ${finalPrice} ₪` : (hasVars ? 'يبدأ من ' + item.price + ' ₪' : item.price + ' ₪')}
                                     </span>
                                     ${hasVars
-                        ? `<button class="variants-toggle" aria-label="عرض أنواع ${item.name}" onclick="toggleVariants(${item.id})">${isOpen ? '▲ إغلاق الأنواع' : '▼ اختر النوع (' + item.variants.length + ')'}</button>`
-                        : `<div class="qty-box">
-                                            <button class="q-btn" aria-label="إنقاص ${item.name}" onclick="updateQty('${item.id}', -1)">-</button>
+                                        ? `<button class="variants-toggle" onclick="toggleVariants(${item.id})">${isOpen ? '▲ إغلاق الأنواع' : '▼ اختر النوع (' + item.variants.length + ')'}</button>`
+                                        : `<div class="qty-box">
+                                            <button class="q-btn" onclick="updateQty('${item.id}', -1)">-</button>
                                             <span style="font-weight:800; min-width:18px; text-align:center;">${qty}</span>
-                                            <button class="q-btn" aria-label="زيادة ${item.name}" onclick="updateQty('${item.id}', 1)">+</button>
+                                            <button class="q-btn" onclick="updateQty('${item.id}', 1)">+</button>
                                            </div>`
-                    }
+                                    }
                                 </div>
                             </div>
                         </div>
@@ -1128,63 +1190,24 @@
             html += `</div>`;
             area.innerHTML = html;
         }
-        let adminClicks = 0, adminClickTimer = null;
-        function secretAdminTap() {
-            adminClicks++;
-            clearTimeout(adminClickTimer);
-            adminClickTimer = setTimeout(() => { adminClicks = 0; }, 2000);
-            if (adminClicks >= 5) {
-                adminClicks = 0;
-                openAdminPanel();
-            }
-        }
-
-
-        // لوحة تحكم المدير (كلمة السر الافتراضية للمدير: 4010)
-        function openAdminPanel() {
-            const pass = prompt('أدخل كلمة مرور المدير لتعديل العروض والأسعار:');
-            if (pass !== 'malki.4010#2025!hh') { alert('❌ كلمة المرور غير صحيحة'); return; }
-            const box = document.getElementById('adminItemsList');
-            box.innerHTML = '';
-            Object.keys(menuDB).forEach(k => {
-                menuDB[k].items.forEach(item => {
-                    const curOffer = activeOffers[item.id] || '';
-                    box.innerHTML += `
-                        <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.08); gap:8px;">
-                            <span style="font-size:0.82rem; flex:1;">${item.name} (${item.price}₪)</span>
-                            <input type="number" placeholder="سعر العرض" value="${curOffer}" onchange="setItemOffer(${item.id}, this.value)" style="width:85px; padding:6px; border-radius:8px; background:#080707; border:1px solid var(--gold); color:#fff; text-align:center;">
-                        </div>
-                    `;
-                });
-            });
-            document.getElementById('adminModal').classList.add('open');
-        }
-
-        function setItemOffer(id, newPrice) {
-            if (newPrice && Number(newPrice) > 0) activeOffers[id] = Number(newPrice);
-            else delete activeOffers[id];
-            localStorage.setItem('malaki_offers', JSON.stringify(activeOffers));
-            renderCurrentCat();
-        }
-
         function zoomImage(src) {
             document.getElementById('zoomedImg').src = src;
             document.getElementById('imgZoomModal').style.display = 'flex';
         }
-
-        let openAccordions = {};
 
         function toggleVariants(id) {
             openAccordions[id] = !openAccordions[id];
             renderCurrentCat();
         }
 
-
         function findMeal(idKey) {
             const strKey = String(idKey);
             for (const key of Object.keys(menuDB)) {
                 for (const item of menuDB[key].items) {
-                    if (String(item.id) === strKey) return item;
+                    if (String(item.id) === strKey) {
+                        const offerP = activeOffers[item.id];
+                        return { ...item, price: offerP ? Number(offerP) : item.price };
+                    }
                     if (item.variants) {
                         const vFound = item.variants.find(v => String(v.vid) === strKey);
                         if (vFound) return vFound;
@@ -1195,14 +1218,15 @@
         }
 
         function updateQty(idKey, delta) {
-            cart[idKey] = (cart[idKey] || 0) + delta;
-            if (cart[idKey] <= 0) delete cart[idKey];
+            const k = String(idKey);
+            cart[k] = (cart[k] || 0) + delta;
+            if (cart[k] <= 0) delete cart[k];
             renderCurrentCat();
             syncCartUI();
         }
 
         function deleteFromCart(idKey) {
-            delete cart[idKey];
+            delete cart[String(idKey)];
             renderCurrentCat();
             syncCartUI();
         }
@@ -1222,54 +1246,14 @@
                 list.innerHTML += `
                     <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.08);">
                         <div>
-                            <strong style="font-size:0.9rem;">${meal.name}</strong>
+                            <strong style="font-size:0.9rem;">${escapeHTML(meal.name)}</strong>
                             <div style="color:var(--gold); font-size:0.82rem;">${meal.price} ₪ × ${qty} = ${meal.price * qty} ₪</div>
                         </div>
                         <div style="display:flex; align-items:center; gap:6px;">
-                            <button onclick="updateQty('${idKey}', -1)" style="width:26px;height:26px;border-radius:6px;border:1px solid var(--gold);background:none;color:var(--gold);cursor:pointer;">-</button>
+                            <button onclick="updateQty('${escapeHTML(idKey)}', -1)" style="width:26px;height:26px;border-radius:6px;border:1px solid var(--gold);background:none;color:var(--gold);cursor:pointer;">-</button>
                             <span style="font-weight:bold;">${qty}</span>
-                            <button onclick="updateQty('${idKey}', 1)" style="width:26px;height:26px;border-radius:6px;border:1px solid var(--gold);background:none;color:var(--gold);cursor:pointer;">+</button>
-                            <button onclick="deleteFromCart('${idKey}')" style="background:rgba(220,38,38,0.2);border:1px solid #ef4444;color:#fca5a5;padding:3px 7px;border-radius:6px;font-size:0.75rem;cursor:pointer;margin-right:4px;">حذف</button>
-                        </div>
-                    </div>
-                `;
-            });
-
-            if (count === 0) list.innerHTML = '<p style="color:var(--text-muted); text-align:center; padding:18px;">السلة فارغة حالياً 🍽️</p>';
-            document.getElementById('cartCount').textContent = count;
-            document.getElementById('topTotal').textContent = total;
-            document.getElementById('modalTotal').textContent = total;
-        }
-
-        function deleteFromCart(id) {
-            delete cart[id];
-            renderCurrentCat();
-            syncCartUI();
-        }
-        function syncCartUI() {
-            const list = document.getElementById('cartItemsList');
-            list.innerHTML = '';
-            let total = 0, count = 0;
-
-            Object.keys(cart).forEach(idStr => {
-                const id = Number(idStr);
-                const meal = findMeal(id);
-                if (!meal) return;
-                const qty = cart[id];
-                total += meal.price * qty;
-                count += qty;
-
-                list.innerHTML += `
-                    <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.08);">
-                        <div>
-                            <strong style="font-size:0.9rem;">${meal.name}</strong>
-                            <div style="color:var(--gold); font-size:0.82rem;">${meal.price} ₪ × ${qty} = ${meal.price * qty} ₪</div>
-                        </div>
-                        <div style="display:flex; align-items:center; gap:6px;">
-                            <button onclick="updateQty(${id}, -1)" style="width:26px;height:26px;border-radius:6px;border:1px solid var(--gold);background:none;color:var(--gold);cursor:pointer;">-</button>
-                            <span style="font-weight:bold;">${qty}</span>
-                            <button onclick="updateQty(${id}, 1)" style="width:26px;height:26px;border-radius:6px;border:1px solid var(--gold);background:none;color:var(--gold);cursor:pointer;">+</button>
-                            <button onclick="deleteFromCart(${id})" style="background:rgba(220,38,38,0.2);border:1px solid #ef4444;color:#fca5a5;padding:3px 7px;border-radius:6px;font-size:0.75rem;cursor:pointer;margin-right:4px;">حذف</button>
+                            <button onclick="updateQty('${escapeHTML(idKey)}', 1)" style="width:26px;height:26px;border-radius:6px;border:1px solid var(--gold);background:none;color:var(--gold);cursor:pointer;">+</button>
+                            <button onclick="deleteFromCart('${escapeHTML(idKey)}')" style="background:rgba(220,38,38,0.2);border:1px solid #ef4444;color:#fca5a5;padding:3px 7px;border-radius:6px;font-size:0.75rem;cursor:pointer;margin-right:4px;">حذف</button>
                         </div>
                     </div>
                 `;
@@ -1294,17 +1278,26 @@
             if (show) renderHistory();
             document.getElementById('historyModal').classList.toggle('open', show);
         }
-
-        function confirmFinalOrder() {
+        async function confirmFinalOrder() {
             const keys = Object.keys(cart);
             if (keys.length === 0) { alert('الرجاء اختيار وجبة واحدة على الأقل!'); return; }
 
+            const lastTime = Number(localStorage.getItem('malaki_last_order_ts') || 0);
+            if (Date.now() - lastTime < 60000) {
+                alert('⏳ تم استلام طلبك السابق للتو، يرجى الانتظار دقيقة قبل إرسال طلب جديد.');
+                return;
+            }
+
+            const payMethod = document.getElementById('paymentMethod').value;
+            let customerName = 'زبون صالة';
+            let customerPhone = '';
             let locationDetails = '';
+
             if (orderMode === 'in') {
                 const manual = document.getElementById('manualTable').value.trim();
                 const tableVal = manual ? ('طاولة رقم ' + manual) : selectedTable;
                 if (!tableVal) { alert('الرجاء اختيار أو كتابة رقم الطاولة داخل المطعم!'); return; }
-                locationDetails = `داخل المطعم (${tableVal})`;
+                locationDetails = `داخل المطعم (${tableVal}) | الدفع: ${payMethod}`;
             } else {
                 const fName = document.getElementById('outFullName').value.trim();
                 const addr1 = document.getElementById('outAddr1').value.trim();
@@ -1312,47 +1305,75 @@
                 const phone = document.getElementById('outPhone').value.trim();
                 const wa = document.getElementById('outWhatsapp').value.trim();
                 if (!fName || !addr1 || !phone) { alert('الرجاء إدخال الاسم الكامل، عنوان 1، ورقم الهاتف!'); return; }
-                locationDetails = `توصيل خارجي\nالاسم: ${fName}\nعنوان 1: ${addr1}\nعنوان 2: ${addr2 || 'لا يوجد'}\nالهاتف: ${phone}\nواتساب: ${wa || phone}`;
+                customerName = fName;
+                customerPhone = phone;
+                locationDetails = `توصيل: ${addr1} - ${addr2 || ''} | واتساب: ${wa || phone} | الدفع: ${payMethod}`;
             }
 
-            // تسجيل التاريخ والساعة الدقيقة للطلب
             const now = new Date();
             const dateStr = now.toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' });
             const timeStr = now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
 
             let total = 0;
             let itemsSummary = [];
-            let waMsg = `*👑 طلب جديد — مطعم ومطبخ الملكي (النصيرات)*\n📅 التاريخ: ${dateStr} | ⏰ الساعة: ${timeStr}\n\n`;
+            let structuredItems = [];
+            let waMsg = `طلب جديد - مطعم ومطبخ الملكي (النصيرات)\n`;
+            waMsg += `التاريخ: ${dateStr} | الساعة: ${timeStr}\n`;
+            waMsg += `\n`;
 
-            keys.forEach(idStr => {
-                const meal = findMeal(Number(idStr));
-                const qty = cart[idStr];
+            keys.forEach(idKey => {
+                const meal = findMeal(idKey);
+                if (!meal) return;
+                const qty = cart[idKey];
                 total += meal.price * qty;
                 itemsSummary.push(`${meal.name} (${qty})`);
-                waMsg += `▪️ ${meal.name} × ${qty} = ${meal.price * qty} ₪\n`;
+                structuredItems.push({ name: meal.name, qty: qty, price: meal.price });
+                waMsg += `- ${meal.name} (${qty}) = ${meal.price * qty} شيكل\n`;
             });
 
-            waMsg += `\n*💰 التكلفة الإجمالية: ${total} ₪*\n*📍 تفاصيل الاستلام:*\n${locationDetails}`;
+            waMsg += `\n`;
+            waMsg += `التكلفة الإجمالية: ${total} شيكل\n`;
+            waMsg += `تفاصيل الاستلام:\n${locationDetails}`;
 
-            // حفظ الطلب في سجل طلبات الزبون (LocalStorage)
+            const btn = document.getElementById('finalSubmitBtn');
+            btn.disabled = true;
+            btn.textContent = '⏳ جاري إرسال الطلب للمطعم...';
+
+            if (supabaseClient) {
+                const { error } = await supabaseClient.from('orders').insert([{
+                    order_type: orderMode === 'in' ? 'dine_in' : 'delivery',
+                    customer_name: customerName,
+                    customer_phone: customerPhone,
+                    location_details: locationDetails,
+                    items: structuredItems,
+                    total_price: total,
+                    status: 'pending'
+                }]);
+                if (error) console.error('Supabase Order Error:', error);
+            }
+
+            btn.disabled = false;
+            btn.textContent = '✅ اعتماد الطلب وإرساله الآن';
+            localStorage.setItem('malaki_last_order_ts', String(Date.now()));
+
             const savedOrders = JSON.parse(localStorage.getItem('malaki_orders') || '[]');
             savedOrders.unshift({
                 date: dateStr,
                 time: timeStr,
                 items: itemsSummary.join(' ، '),
                 total: total,
-                mode: locationDetails.replace(/\n/g, ' | ')
+                mode: locationDetails
             });
             localStorage.setItem('malaki_orders', JSON.stringify(savedOrders));
 
-            // تفريغ السلة وإرسال الطلب لواتساب المطعم
             cart = {};
             renderCurrentCat();
             syncCartUI();
             openCart(false);
 
-            alert(`✅ تم اعتماد طلبك بنجاح!\nالتاريخ: ${dateStr}\nالساعة: ${timeStr}\nالتكلفة: ${total} ₪`);
-            window.open(`https://wa.me{encodeURIComponent(waMsg)}`, '_blank');
+            alert(`✅ تم اعتماد طلبك وإرساله للمطبخ بنجاح!\nالتاريخ: ${dateStr}\nالساعة: ${timeStr}\nالتكلفة: ${total} ₪`);
+            const waPhone = '970592500015';
+            window.open('https://' + 'wa.me/' + waPhone + '?text=' + encodeURIComponent(waMsg), '_blank');
         }
 
         function renderHistory() {
@@ -1368,23 +1389,146 @@
                         <span>طلب #${savedOrders.length - idx}</span>
                         <span>${o.total} ₪</span>
                     </div>
-                    <div style="color:var(--text-muted); font-size:0.78rem;">📅 ${o.date} — ⏰ الساعة ${o.time}</div>
-                    <div style="margin-top:6px; color:#fff;">🍽️ ${o.items}</div>
-                    <div style="margin-top:4px; color:var(--gold-soft); font-size:0.78rem;">📍 ${o.mode}</div>
+                    <div style="color:var(--text-muted); font-size:0.78rem;">📅 ${escapeHTML(o.date)} — ⏰ الساعة ${escapeHTML(o.time)}</div>
+                    <div style="margin-top:6px; color:#fff;">🍽️ ${escapeHTML(o.items)}</div>
+                    <div style="margin-top:4px; color:var(--gold-soft); font-size:0.78rem;">📍 ${escapeHTML(o.mode)}</div>
+                </div>
+            `).join('');
+        }
+        // 3. الإدارة السحابية المحصّنة + التنبيه الصوتي + النسخ الاحتياطي
+        let adminClicks = 0, adminClickTimer = null;
+        function secretAdminTap() {
+            adminClicks++;
+            clearTimeout(adminClickTimer);
+            adminClickTimer = setTimeout(() => { adminClicks = 0; }, 2000);
+            if (adminClicks >= 5) {
+                adminClicks = 0;
+                document.getElementById('adminModal').classList.add('open');
+            }
+        }
+
+        function playAdminBell() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.frequency.setValueAtTime(880, ctx.currentTime);
+                gain.gain.setValueAtTime(0.3, ctx.currentTime);
+                osc.connect(gain); gain.connect(ctx.destination);
+                osc.start(); osc.stop(ctx.currentTime + 0.4);
+            } catch (e) {}
+        }
+
+        async function loginAdminSupabase() {
+            const email = document.getElementById('adminEmail').value.trim();
+            const password = document.getElementById('adminPass').value;
+            if (!email || !password) { alert('أدخل البريد الإلكتروني وكلمة المرور'); return; }
+            if (!supabaseClient) { alert('تعذر الاتصال بالخادم السحابي'); return; }
+
+            const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+            if (error) { alert('❌ بيانات الدخول غير صحيحة'); return; }
+
+            document.getElementById('adminAuthBox').style.display = 'none';
+            document.getElementById('adminPanelContent').style.display = 'block';
+            renderAdminItems();
+            fetchLiveAdminOrders();
+
+            supabaseClient.channel('malaki-orders-live')
+                .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'orders' }, () => {
+                    playAdminBell();
+                    fetchLiveAdminOrders();
+                }).subscribe();
+        }
+
+        function switchAdminView(view) {
+            document.getElementById('adminLiveOrdersView').style.display = view === 'orders' ? 'block' : 'none';
+            document.getElementById('adminOffersView').style.display = view === 'offers' ? 'block' : 'none';
+        }
+
+        async function fetchLiveAdminOrders() {
+            if (!supabaseClient) return;
+            const { data, error } = await supabaseClient.from('orders').select('*').order('created_at', { ascending: false }).limit(25);
+            const box = document.getElementById('adminOrdersList');
+            if (error) {
+                box.innerHTML = `<p style="color:#ef4444; text-align:center;">خطأ في جلب الطلبات: ${escapeHTML(error.message)}</p>`;
+                return;
+            }
+            if (!data || data.length === 0) {
+                box.innerHTML = '<p style="color:var(--text-muted); text-align:center;">لا توجد طلبات واردة حالياً.</p>';
+                return;
+            }
+            box.innerHTML = data.map(o => `
+                <div class="history-card">
+                    <div style="display:flex; justify-content:space-between; color:var(--gold); font-weight:800;">
+                        <span>طلب #${o.id} • ${escapeHTML(o.customer_name)}</span>
+                        <span>${o.total_price} ₪</span>
+                    </div>
+                    <div style="font-size:0.78rem; color:var(--text-muted);">${escapeHTML(o.location_details)}</div>
+                    <div style="margin:5px 0; color:#fff; font-size:0.82rem;">
+                        ${(o.items || []).map(i => `${i.qty}× ${escapeHTML(i.name)}`).join(' | ')}
+                    </div>
+                    <div style="display:flex; gap:6px; margin-top:6px;">
+                        <button onclick="updateCloudStatus(${o.id}, 'preparing')" style="padding:4px 8px; border-radius:6px; border:1px solid var(--gold); background:none; color:var(--gold); font-size:0.75rem; cursor:pointer;">قيد التحضير</button>
+                        <button onclick="updateCloudStatus(${o.id}, 'completed')" style="padding:4px 8px; border-radius:6px; border:none; background:#22c55e; color:#000; font-weight:800; font-size:0.75rem; cursor:pointer;">تم التسليم</button>
+                        <span style="margin-right:auto; font-size:0.75rem; color:#f97316;">${escapeHTML(o.status)}</span>
+                    </div>
                 </div>
             `).join('');
         }
 
+        async function updateCloudStatus(id, status) {
+            if (!supabaseClient) return;
+            await supabaseClient.from('orders').update({ status }).eq('id', id);
+            fetchLiveAdminOrders();
+        }
+
+        function renderAdminItems() {
+            const box = document.getElementById('adminItemsList');
+            box.innerHTML = '';
+            Object.keys(menuDB).forEach(k => {
+                menuDB[k].items.forEach(item => {
+                    const curOffer = activeOffers[item.id] || '';
+                    box.innerHTML += `
+                        <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.08); gap:8px;">
+                            <span style="font-size:0.82rem; flex:1;">${escapeHTML(item.name)} (${item.price}₪)</span>
+                            <input type="number" placeholder="سعر العرض" value="${curOffer}" onchange="setItemOffer(${item.id}, this.value)" style="width:85px; padding:6px; border-radius:8px; background:#080707; border:1px solid var(--gold); color:#fff; text-align:center;">
+                        </div>
+                    `;
+                });
+            });
+        }
+
+        async function setItemOffer(id, newPrice) {
+            const val = Number(newPrice);
+            if (val > 0) {
+                activeOffers[id] = val;
+                if (supabaseClient) await supabaseClient.from('offers').upsert({ item_id: id, offer_price: val, updated_at: new Date() });
+            } else {
+                delete activeOffers[id];
+                if (supabaseClient) await supabaseClient.from('offers').delete().eq('item_id', id);
+            }
+            localStorage.setItem('malaki_offers', JSON.stringify(activeOffers));
+            renderCurrentCat();
+        }
+
+        async function exportBackupCSV() {
+            if (!supabaseClient) return;
+            const { data } = await supabaseClient.from('orders').select('*').order('created_at', { ascending: false });
+            if (!data || data.length === 0) return alert('لا توجد بيانات لتصديرها');
+            let csv = '\uFEFFرقم الطلب,التاريخ,النوع,الاسم,الهاتف,التفاصيل,الإجمالي,الحالة\n';
+            data.forEach(r => {
+                csv += `${r.id},"${r.created_at}","${r.order_type}","${r.customer_name}","${r.customer_phone}","${r.location_details}",${r.total_price},"${r.status}"\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `Malaki_Backup_${new Date().toISOString().slice(0, 10)}.csv`;
+            link.click();
+        }
+
         renderCurrentCat();
         syncCartUI();
-        document.addEventListener('contextmenu', e => e.preventDefault());
-        document.addEventListener('keydown', e => {
-            if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && ['I', 'J', 'C'].includes(e.key.toUpperCase())) || (e.ctrlKey && e.key.toUpperCase() === 'U')) {
-                e.preventDefault();
-            }
-        });
-
+        syncCloudOffers();
     </script>
 </body>
-
 </html>
